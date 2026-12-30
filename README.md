@@ -4,6 +4,8 @@ A free desktop pet for Windows 10/11. Your cursor becomes a toy, and up to four 
 
 YarnCat is an overlay only. It draws on top of your screen and never reads, modifies or injects into any game.
 
+![Four pets chasing a ball of yarn](docs/demo.gif)
+
 ## Download
 
 Get `YarnCat.exe` from the [Releases](../../releases) page and run it. There is nothing to install: it is one small exe that uses the .NET Framework already built into Windows 10 and 11.
@@ -17,6 +19,12 @@ Windows SmartScreen may warn about an unrecognized app, because the exe is not c
 - **They react to you:** their eyes follow the toy, they pounce on it, bat at it when you wiggle it, and nap when you stop. Rest the cursor on a pet to pet it, or click it for a happy hop.
 - **Two behaviours:** follow the toy everywhere, or free roam, where they wander along the bottom of the screen and only pounce when the toy comes close.
 - **In games:** in the apps you list, the toy is drawn over the game's own cursor. World of Warcraft, Final Fantasy XIV and Path of Exile 1 & 2 are listed by default, and you can add any running app.
+
+![All the pets and coats](docs/pets.png)
+
+![Accessories and toys](docs/extras.png)
+
+*Images are rendered from the app's own drawing and behaviour code on a plain background.*
 
 ## Using it
 
