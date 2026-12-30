@@ -1,0 +1,8 @@
+YarnCat.exe
+build.log
+bin/
+obj/
+*.zip
+release/
+backup-*/
+legacy/
