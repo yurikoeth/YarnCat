@@ -134,6 +134,14 @@ namespace YarnCat
             parent.Controls.Add(box);
         }
 
+        static void Field(FlowLayoutPanel parent, string label, ComboBox box, string[] items)
+        {
+            Label l = new Label(); l.Text = label; l.AutoSize = true; l.Margin = new Padding(0, 4, 0, 2);
+            box.DropDownStyle = ComboBoxStyle.DropDownList; box.Width = 290; box.Margin = new Padding(0, 0, 0, 6);
+            foreach (string s in items) box.Items.Add(s);
+            parent.Controls.Add(l); parent.Controls.Add(box);
+        }
+
         PetSpec SelPet
         {
             get { int i = petList.SelectedIndex; return i >= 0 && i < cfg.Pets.Count ? cfg.Pets[i] : null; }
@@ -150,38 +158,55 @@ namespace YarnCat
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(540, 424);
+            ClientSize = new Size(540, 458);
             if (owner.AppIcon != null) Icon = owner.AppIcon;
 
             TabControl tabs = new TabControl();
-            tabs.SetBounds(10, 10, 520, 366);
+            tabs.SetBounds(10, 10, 520, 400);
             TabPage pet = new TabPage("Pets"), games = new TabPage("Games"), general = new TabPage("General");
             pet.UseVisualStyleBackColor = true; games.UseVisualStyleBackColor = true; general.UseVisualStyleBackColor = true;
             tabs.TabPages.Add(pet); tabs.TabPages.Add(games); tabs.TabPages.Add(general);
 
-            // ---- Pets
-            petList.SetBounds(16, 16, 170, 84); petList.IntegralHeight = false;
-            pet.Controls.Add(petList);
-            addPet.Text = "Add pet"; addPet.SetBounds(16, 106, 82, 26);
-            delPet.Text = "Remove"; delPet.SetBounds(104, 106, 82, 26);
-            pet.Controls.Add(addPet); pet.Controls.Add(delPet);
-            preview.SetBounds(16, 142, 170, 150);
-            pet.Controls.Add(preview);
-            randPet.Text = "Random look"; randPet.SetBounds(16, 298, 170, 28);
-            pet.Controls.Add(randPet);
+            // ---- Pets (auto-sized layout so labels never overlap the dropdowns at any DPI / scaling)
+            pet.AutoScroll = true;
+            TableLayoutPanel petGrid = new TableLayoutPanel();
+            petGrid.Dock = DockStyle.Fill;
+            petGrid.ColumnCount = 2; petGrid.RowCount = 1;
+            petGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 186));
+            petGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            petGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            petGrid.Padding = new Padding(6, 6, 6, 0);
+            pet.Controls.Add(petGrid);
 
-            Lbl(pet, "Animal", 206, 12, 280, 18);
-            Combo(pet, animalBox, Species.Names, 206, 31, 290);
-            Lbl(pet, "Coat", 206, 62, 280, 18);
-            Combo(pet, coatBox, new string[0], 206, 81, 290);
-            Lbl(pet, "Accessory", 206, 112, 280, 18);
-            Combo(pet, accBox, Accessory.Names, 206, 131, 290);
-            Lbl(pet, "Size", 206, 162, 280, 18);
-            Combo(pet, sizeBox, Config.SizeNames, 206, 181, 290);
-            Lbl(pet, "Toy they chase (shared by all pets)", 206, 220, 290, 18);
-            Combo(pet, toyBox, YarnArt.ToyNames, 206, 239, 290);
-            Lbl(pet, "Behaviour (all pets)", 206, 272, 290, 18);
-            Combo(pet, modeBox, new string[] { "Follow the toy everywhere", "Free roam - wander, pounce when it comes close" }, 206, 291, 290);
+            TableLayoutPanel left = new TableLayoutPanel();
+            left.Dock = DockStyle.Fill; left.ColumnCount = 2; left.RowCount = 4;
+            left.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            left.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 84));
+            left.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            left.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            left.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            petList.IntegralHeight = false; petList.Dock = DockStyle.Fill;
+            left.Controls.Add(petList, 0, 0); left.SetColumnSpan(petList, 2);
+            addPet.Text = "Add pet"; addPet.AutoSize = true; addPet.Dock = DockStyle.Fill;
+            delPet.Text = "Remove"; delPet.AutoSize = true; delPet.Dock = DockStyle.Fill;
+            left.Controls.Add(addPet, 0, 1); left.Controls.Add(delPet, 1, 1);
+            preview.Dock = DockStyle.Fill;
+            left.Controls.Add(preview, 0, 2); left.SetColumnSpan(preview, 2);
+            randPet.Text = "Random look"; randPet.AutoSize = true; randPet.Dock = DockStyle.Fill;
+            left.Controls.Add(randPet, 0, 3); left.SetColumnSpan(randPet, 2);
+            petGrid.Controls.Add(left, 0, 0);
+
+            FlowLayoutPanel right = new FlowLayoutPanel();
+            right.Dock = DockStyle.Fill; right.FlowDirection = FlowDirection.TopDown; right.WrapContents = false;
+            right.Padding = new Padding(10, 0, 0, 0);
+            petGrid.Controls.Add(right, 1, 0);
+            Field(right, "Animal", animalBox, Species.Names);
+            Field(right, "Coat", coatBox, new string[0]);
+            Field(right, "Accessory", accBox, Accessory.Names);
+            Field(right, "Size", sizeBox, Config.SizeNames);
+            Field(right, "Toy they chase (shared by all pets)", toyBox, YarnArt.ToyNames);
+            Field(right, "Behaviour (all pets)", modeBox, new string[] { "Follow the toy everywhere", "Free roam - wander, pounce when it comes close" });
 
             // ---- Games
             gameMaster = Chk(games, "Draw the toy over the cursor in these apps and games", 16, 12, 480);
@@ -204,7 +229,7 @@ namespace YarnCat
             Lbl(general, "YarnCat " + Application.ProductVersion, 16, 304, 300, 18).ForeColor = Color.Gray;
 
             Button close = new Button();
-            close.Text = "Close"; close.SetBounds(440, 386, 90, 28);
+            close.Text = "Close"; close.SetBounds(440, 420, 90, 28);
             close.Click += delegate { Close(); };
             Controls.Add(tabs); Controls.Add(close);
             ResumeLayout(false);
